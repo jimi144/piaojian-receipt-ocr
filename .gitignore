@@ -66,6 +66,8 @@ logs/
 *.7z
 *.rar
 *.tar
+*.parquet
+/release-notes/
 *.gz
 *.doc
 *.docx
