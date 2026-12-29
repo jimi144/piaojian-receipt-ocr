@@ -1,0 +1,27 @@
+{
+  "budget": 15,
+  "confidence": 0.25,
+  "feedback_source": "feedback",
+  "initial_train": 24,
+  "mode": "trial_only",
+  "previous": "same-arm",
+  "priority": [
+    "wrong_box",
+    "miss",
+    "wrong_text",
+    "correct"
+  ],
+  "public_source": "wildreceipt/train.txt",
+  "reserve_count": 99,
+  "rounds": 3,
+  "schema": 2,
+  "selection_seed": 20261229,
+  "source_order": [
+    "wildreceipt"
+  ],
+  "spare_per_round": 3,
+  "strategy": "largest_remainder_by_report",
+  "target_errors": 11,
+  "validation": 6,
+  "window_size": 30
+}

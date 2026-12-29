@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#006653">
+<title>票见 · 三轮选样实验</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/monitor.css">
+<script defer src="/monitor.js"></script>
+<script defer src="/app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="icon-receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2.3L12 21l-3.5-2.3L5 21zM9 8h6M9 12h4"/></symbol>
+ <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+ <symbol id="icon-stack" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8ZM3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+ <symbol id="icon-arr" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+ <symbol id="icon-open" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M13 4h7v7M20 4 9 15"/></symbol>
+ <symbol id="icon-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="icon-sync" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M4 9a8 8 0 0 1 15-1l1 2M4 14l1 2a8 8 0 0 0 15-1"/></symbol>
+ <symbol id="icon-zoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></symbol>
+</svg>
+<header>
+ <div class="wrap top">
+   <div class="brand"><span class="mark"><svg><use href="#icon-receipt"/></svg></span><b>票见</b><span>三轮选样实验</span></div>
+   <nav aria-label="工作区">
+    <button data-tab="intake" aria-selected="true">核验新票</button>
+    <button data-tab="train">选样与微调 <span id="pendingBadge" hidden></span></button>
+    <button data-tab="history">版本对照</button>
+    <a class="localNav" href="/local">本地训练</a>
+    <a class="localNav" href="/user-test">用户测试</a>
+    <a class="localNav" href="/online">在线识别</a>
+   </nav>
+   <a class="studio" id="studio" target="_blank" rel="noreferrer"><i></i><span>标注平台</span><svg><use href="#icon-open"/></svg></a>
+ </div>
+</header>
+<main class="wrap">
+ <div id="qa" hidden>隔离演练环境。这里的提交和模型不会进入正式副本。</div>
+ <div class="title">
+  <div><p class="overline" id="eyebrow">三轮选样</p><h1 id="title">核验实付金额</h1><p id="lead" class="sub"></p></div>
+  <div id="inputActions" class="buttons"><button id="reserve"><svg><use href="#icon-stack"/></svg>识别本轮候选</button><button class="primary" id="choose">继续核验</button></div>
+  <div class="buttons" id="trainActions" hidden>
+   <a class="btn" id="flowLink" href="/flow" target="_blank" rel="noreferrer"><svg><use href="#icon-stack"/></svg>数据流转</a>
+   <a class="btn" id="export" download>导出本轮记录</a>
+   <button id="refresh"><svg><use href="#icon-sync"/></svg>刷新</button>
+  </div>
+ </div>
+ <div class="notice" role="status" aria-live="polite" id="notice" hidden></div>
+ <section id="intake">
+  <div class="layout">
+   <article class="card mainCard">
+    <div class="bar"><h2 id="paperTitle">小票原图</h2><span id="paperTools" class="buttons" hidden>
+     <label><input type="checkbox" id="showBox" checked>金额框</label>
+     <button class="light" id="zoom"><svg><use href="#icon-zoom"/></svg>放大</button>
+    </span><span id="formats" class="muted">WildReceipt · 训练分区</span></div>
+    <div class="board" id="drop">
+     <div id="empty">
+      <svg class="sketch" viewBox="0 0 300 198" aria-hidden="true">
+       <g transform="rotate(12 148 100)"><path d="M112 28h104v138l-11 9-10-9-10 9-10-9-10 9-10-9-10 9-10-9-11 9-12-9Z" fill="#b4d5ca" stroke="#7ca99f"/></g>
+       <g transform="rotate(-8 140 100)">
+        <path d="M77 19h116v150l-10 9-10-9-9 9-10-9-10 9-10-9-10 9-10-9-9 9-10-9-9 9-9-9Z" fill="#fff" stroke="#48867b" stroke-width="2"/>
+        <g stroke-linecap="round"><path d="M99 41h42m-42 12h25" stroke="#23695d" stroke-width="5"/>
+         <path d="M99 75h30m-30 13h40m-40 13h26m35-26h12m-12 13h12m-12 13h12" stroke="#97b6ae" stroke-width="4"/>
+         <path d="M97 116h76" stroke="#64968b" stroke-width="1.5" stroke-dasharray="3 4"/>
+         <path d="M100 136h18" stroke="#286c5b" stroke-width="5"/>
+         <path d="M144 128h33v15h-33z" stroke="#00816b" stroke-width="2" fill="#d9f3e8"/></g>
+       </g>
+       <path d="M56 71V53h18M56 128v18h18M236 71V53h-18M236 128v18h-18" fill="none" stroke="#008871" stroke-width="2.5" stroke-linecap="round"/>
+       <path d="M45 105h202" stroke="#008871" stroke-width="1.6"/>
+      </svg>
+      <h2>本轮 30 张候选已备好</h2>
+      <p>用上一轮模型识别后，逐张核对实付行和金额。</p>
+      <button class="primary" id="browse"><svg><use href="#icon-stack"/></svg>识别本轮候选</button>
+      <p class="fine">本机读取原图，无需上传。</p>
+     </div>
+     <div id="photo" hidden><canvas tabindex="0" aria-label="小票与预测框，按回车放大" id="canvas"></canvas></div>
+     <div class="loading" id="loader" hidden><span class="spinner"></span><b id="loadingText">正在识别</b><span>首次加载模型可能需要几秒</span></div>
+    </div>
+    <div class="note" id="note">确认分组后，只需复核入选票。</div>
+   </article>
+   <aside>
+    <article class="card pad" id="feedbackPane" hidden>
+     <div class="flex"><h2>本次识别</h2><span class="muted" id="timing"></span></div>
+     <div class="total"><span id="modelName"></span><strong id="amount"></strong><p id="predictionDetail"></p></div>
+     <form id="feedbackForm">
+      <h3>核对票面</h3>
+      <div class="verdict" id="verdict"></div>
+      <div id="correction" hidden>
+       <label for="corrected">正确金额 <span class="muted">选填</span></label>
+       <input id="corrected" type="text" inputmode="decimal" placeholder="如 3.90" maxlength="12">
+      </div>
+      <button class="primary wide" type="submit" id="submit" disabled>提交反馈</button>
+     </form>
+     <div id="feedbackDone" hidden></div>
+     <div class="buttons after"><button id="next" class="wide" hidden>核验下一张 <svg><use href="#icon-arr"/></svg></button></div>
+    </article>
+    <article class="card pad progress">
+     <div class="flex"><h2 id="roundTitle">本轮候选</h2><span class="badge" id="phase"></span></div>
+     <div class="sum"><strong id="count">0</strong><span>张已核验</span><b id="errorCount">0 张报错</b></div>
+     <div class="track"><span id="bar"></span></div>
+     <div class="facts breakdown"><span>错行 <b id="wrong_box">0</b></span><span>漏检 <b id="miss">0</b></span><span>读错 <b id="wrong_text">0</b></span><span>正确 <b id="correct">0</b></span></div>
+     <div id="positions" aria-label="按候选位置切换票据"></div>
+     <p id="tip"></p>
+     <button class="wide" id="manage">查看选样与微调 <svg><use href="#icon-arr"/></svg></button>
+    </article>
+    <article class="card pad" id="startInfo"><h2>训练从哪开始</h2>
+     <div id="lineage"></div>
+     <p class="muted" id="startExplain"></p>
+    </article>
+   </aside>
+  </div>
+  <article class="card pad" id="recentCard">
+    <div class="flex"><h2>本轮记录</h2><span class="muted" id="remain"></span></div>
+    <div id="recent"></div>
+  </article>
+ </section>
+ <section id="train" hidden>
+  <div class="iterationEntry">
+   <div><h2>用用户数据迭代</h2><p id="iterationStatus">从自己上传的小票继续微调。用户数据单独保存，三轮对照结果保持不变。</p></div>
+   <a class="btn" id="openIteration" href="/user-test#continue">进入用户迭代 <svg><use href="#icon-arr"/></svg></a>
+  </div>
+  <div class="steps card" id="steps"></div>
+  <article id="trainMonitor" class="card tm" aria-label="两组训练进度" hidden></article>
+  <article class="card pad" id="qualityPanel" aria-label="预标注与复核统计"></article>
+  <div class="layout trainingLayout">
+   <article class="card pad"><div class="flex"><h2 id="reviewTitle">核验名单</h2>
+    <label class="muted" id="filterWrap"><input type="checkbox" id="onlySelected"> 只看入选票</label></div>
+    <p class="muted" id="reviewHelp"></p>
+    <div id="roster"></div>
+   </article>
+   <aside>
+    <article class="card pad"><div id="actionSummary"></div><div id="controls"></div></article>
+    <article class="card pad"><h2>分组依据</h2>
+     <p>每轮 30 张新票，两组各选 15 张。随机组在识别前已按固定种子抽取。</p>
+     <p>反馈组优先取 11 张错票，按错行、漏检、读错的实际占比分配，再取 4 张低置信度正确票。任一类不足时由另一类补齐。</p>
+     <p>同一张票被两组选中，只需提交一次标注。系统会记录重合数。</p>
+    </article>
+   </aside>
+  </div>
+ </section>
+ <section id="history" hidden>
+  <article class="card pad" id="extra15" hidden></article>
+  <article class="card pad" id="trend" hidden></article>
+  <article class="card pad"><div class="flex"><h2>开发验证结果 · 固定 6 张</h2><select id="historyRound" aria-label="查看轮次"></select></div>
+   <div id="metrics"></div>
+  </article>
+  <details class="card" id="trainingReplay" hidden>
+   <summary id="replayTitle">查看训练曲线</summary>
+   <div id="replayHint" role="status" hidden></div>
+   <div class="tm" id="historyMonitor" hidden></div>
+  </details>
+  <article class="card pad trial" id="review" hidden>
+   <div class="flex"><h2>同一张票，微调前后</h2><span class="badge">训练票回看</span></div>
+   <p class="muted">左列保留上报时的原始预测，右列用本轮模型重新识别。这里只检查个例，不计入验证成绩。</p>
+   <div class="buttons"><select id="learnedTicket" aria-label="选一张入选的小票"></select><button class="primary" id="recheckButton">对比微调前后</button></div>
+   <div id="compareResult" hidden>
+    <div id="comparison"></div>
+    <div class="reviewImage"><canvas id="postCanvas"></canvas><div>
+      <h3 id="reviewTruth"></h3>
+      <p class="muted" id="shownBox"></p>
+      <div class="buttons" id="boxSwitch"></div>
+    </div></div>
+   </div>
+  </article>
+  <article class="card pad trial">
+   <div class="flex"><h2>单独试一张票</h2><span class="badge">只读试用</span></div>
+   <p class="muted">选一个已完成的版本查看预测。这里不记录图片，也不改变下一轮的训练起点。</p>
+   <div class="buttons"><select id="model" aria-label="试用版本"></select><button class="primary" id="tryFile">选票试用</button>
+    <input id="trialFile" type="file" accept="image/jpeg,image/png" hidden><button id="retry" hidden>用这张票重试</button></div>
+   <div class="trialResult" id="trialResult" hidden><canvas id="trialCanvas"></canvas><div id="trialDetails"></div></div>
+  </article>
+ </section>
+ <footer>票见 · 独立微调副本<span>候选取自 WildReceipt 训练分区。固定验证集与锁定测试集不参与抽样。</span></footer>
+</main>
+<dialog id="large"><div class="flex"><b>核对实付金额与所在行</b><button id="close" class="light">关闭 <b>×</b></button></div><div id="magnifier"><canvas id="zoomCanvas"></canvas></div></dialog>
+<dialog id="confirm"><h2 id="confirmTitle"></h2><p id="confirmText"></p><div class="buttons"><button id="cancel">返回</button><button id="ok" class="primary">确认</button></div></dialog>
+</body></html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#006957">
+<title>票见 · 在线识别</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/online.css">
+<script defer src="/online.js"></script>
+</head>
+<body class="online">
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="bill" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2.3L12 21l-3.5-2.3L5 21zM9 8h6M9 12h4"/></symbol>
+ <symbol id="uploadIcon" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+ <symbol id="layersIcon" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5-10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+ <symbol id="zoomIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></symbol>
+ <symbol id="openIcon" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M13 4h7v7M20 4 9 15"/></symbol>
+ <symbol id="backIcon" viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h11a6 6 0 0 1 6 6v4"/></symbol>
+ <symbol id="nextIcon" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+ <symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+</svg>
+<header>
+ <div class="wrap top">
+  <a class="brand" href="/"><span class="mark"><svg><use href="#bill"/></svg></span><b>票见</b><span>小票识别工作台</span></a>
+  <nav aria-label="工作区">
+   <a href="/online" aria-current="page">在线识别</a>
+   <a href="/user-test">用户测试</a><a href="/local">本地训练</a><a href="/#history">三轮对照</a>
+  </nav>
+  <button class="link" id="pendingBtn">待处理 <span id="pendingCount">0</span></button>
+ </div>
+</header>
+<main class="wrap">
+ <div id="qa" hidden>隔离演练环境</div>
+ <div class="onBar onTitle">
+  <div>
+   <h1>实付金额识别</h1>
+   <p id="currentLine">正在读取当前部署…</p>
+  </div>
+  <div class="onActions">
+    <button id="manageBtn" disabled><svg><use href="#layersIcon"/></svg>版本管理</button>
+    <button id="demoBtn" disabled>演示小票</button>
+    <button class="primary" id="uploadBtn" disabled><svg><use href="#uploadIcon"/></svg>上传小票</button>
+    <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" id="file" hidden>
+  </div>
+ </div>
+ <div id="mainMessage" role="status" hidden></div>
+ <div class="onGrid">
+  <section class="onPanel onLeft">
+    <div class="onBar"><h2 id="photoTitle">小票原图</h2><button id="enlarge" class="link" hidden><svg><use href="#zoomIcon"/></svg>放大票面</button></div>
+    <button id="paperArea" disabled>
+     <span id="startHint">
+      <svg class="sketch" viewBox="0 0 158 135" aria-hidden="true">
+       <path fill="#cee8dd" d="M27 24h72v95l-7-5-7 5-7-5-7 5-7-5-7 5-7-5-7 5-7-5-9 5z" transform="rotate(-11 63 72)"/>
+       <path fill="#fff" stroke="#246c5b" stroke-width="2.4" stroke-linejoin="round" d="M48 13h75v104l-7-5-8 5-7-5-8 5-8-5-7 5-8-5-7 5-7-5-8 5z"/>
+       <path stroke="#8eb9a8" stroke-linecap="round" stroke-width="3.6" d="M64 28h35M64 39h43M64 55h17m15 0h12M64 65h25m8 0h11"/>
+       <path stroke="#006957" stroke-width="2" fill="#dcf6ec" d="M63 78h71v20H63z"/>
+       <path stroke="#006957" stroke-width="3.5" stroke-linecap="round" d="M72 88h16m12 0h23"/>
+       <path stroke="#3a9480" fill="none" stroke-width="2.8" stroke-linecap="round" d="M19 34V21h12M136 21h12v13M19 91v13h12m105 0h12V91"/>
+      </svg>
+      <b>拖入小票或点击上传</b>
+      <span>支持 JPG、PNG，单张不超过 12 MB</span>
+     </span>
+     <canvas id="receiptImage" hidden aria-label="小票与模型检测框"></canvas>
+    </button>
+    <div class="onBar onCaption"><span id="imageNote">选择后自动识别</span><span id="pixels"></span></div>
+  </section>
+  <section class="onPanel onRight">
+   <div class="onBar"><h2>识别结果</h2><span id="duration" class="onSmall"></span></div>
+   <div class="onAmount">
+    <p>实付金额（票面币种）</p>
+    <div class="onBar"><strong id="resultAmount">—</strong><canvas id="resultCrop" hidden></canvas></div>
+    <p id="resultDetail">请上传一张新小票，或使用公开演示票。</p>
+   </div>
+   <p id="usedModel" class="onSmall" hidden></p>
+   <div id="howto">
+    <h3>核对实付金额</h3>
+    <p>先看绿色框是否圈中最终合计，再核对数字。现金、找零和折扣常出现在合计附近。</p>
+    <p>发现错误时，选择错误类型即可把这张票送到标注平台。</p>
+   </div>
+   <div id="onReview" hidden>
+    <h3>本次识别正确吗？</h3>
+    <div class="onKinds" aria-label="核验结果">
+      <button data-result="correct">正确</button><button data-result="miss">漏检金额</button>
+      <button data-result="wrong_box">框错行</button><button data-result="wrong_text">数字读错</button>
+    </div>
+    <label id="amountEdit" hidden>正确金额（可选）<input type="text" id="answer" inputmode="decimal" placeholder="例如 3.90" autocomplete="off" maxlength="12"></label>
+    <p class="onSmall" id="reviewHint"></p>
+    <button class="primary" id="reportBtn" disabled>提交反馈</button>
+   </div>
+   <div id="onDone" hidden aria-live="polite">
+     <h3 id="doneTitle"></h3>
+     <p id="doneText"></p>
+     <div class="onActions">
+      <a id="task" target="_blank" rel="noreferrer" hidden></a>
+      <button id="readTask" class="light" hidden>同步标注</button>
+      <button id="retryBtn" class="primary" hidden>重试送标</button>
+     </div>
+     <a id="returnLink">查看回流与训练 <svg><use href="#nextIcon"/></svg></a>
+   </div>
+  </section>
+ </div>
+ <footer>仅在本机处理。请先遮盖个人信息。报错会将票面和预测一起送到本机 Label Studio，正式提交后才可选入训练。</footer>
+</main>
+<dialog id="zoomDialog" aria-labelledby="zoomTitle">
+ <div class="onBar"><h2 id="zoomTitle">核对票面</h2><div class="onActions"><button id="zoomLess" class="light" aria-label="缩小">−</button><button id="zoomMore" class="light" aria-label="放大">＋</button><button class="light" data-close>关闭</button></div></div>
+ <div id="magnifier"><canvas id="largeImage"></canvas></div>
+</dialog>
+<dialog id="pendingDialog" aria-labelledby="pendingTitle">
+ <div class="onBar"><h2 id="pendingTitle">待处理小票</h2><button class="light" data-close>关闭</button></div>
+ <p id="pendingMessage" class="onSmall"></p>
+ <div id="pendingGroups"></div>
+ <p class="onSmall">点击版本查看标注任务。在 Label Studio 正式提交后，回到对应版本同步标注。</p>
+</dialog>
+<dialog id="manager" aria-labelledby="managerTitle">
+ <div class="onBar managerHead"><h2 id="managerTitle">版本管理</h2><button class="link" data-close aria-label="关闭版本管理"><svg><use href="#closeIcon"/></svg></button></div>
+ <div id="managerBody">
+  <div class="onBar" id="activeStrip">
+   <div><b id="activeTitle"></b><p id="backSummary" class="onSmall"></p></div>
+   <button class="light" id="rollback"><svg><use href="#backIcon"/></svg>回滚上一部署</button>
+  </div>
+  <div id="manageMessage" role="status" hidden></div>
+  <div id="switcher">
+   <label>候选版本<select id="candidate" aria-label="候选版本"></select></label>
+   <label>流量比例<select id="share"><option value="100">100% 全量</option><option value="10">10% 灰度</option><option value="20">20% 灰度</option><option value="50">50% 灰度</option></select></label>
+   <button id="publish" class="primary" disabled>部署所选版本</button>
+  </div>
+  <p class="onSmall" id="routeHint"></p>
+  <section class="manageBlock">
+   <div class="onBar"><h3 id="gateTitle">准入检查</h3><a id="tryLink">单独试用 <svg><use href="#openIcon"/></svg></a></div>
+   <div id="gates"></div>
+   <p id="gateText" class="onSmall"></p>
+  </section>
+  <section class="manageBlock">
+   <div class="onBar">
+     <h3>轻量化实测</h3><div class="onActions" id="resultsLinks"><a id="csvBench" download>本组 CSV</a><a id="jsonBench" download>实测明细</a><a id="allBench" href="/api/online/comparison.csv" download>全部对比 CSV</a></div>
+   </div>
+   <p id="benchNote" class="onSmall"></p>
+   <div class="onTable" id="benchTable">
+    <table><thead><tr><th>推理版本</th><th>总大小 MB</th><th>整票 P50 / P95 ms</th><th>OCR P50 / P95 ms</th><th>金额正确</th><th>联合正确</th></tr></thead>
+     <tbody id="benchRows"></tbody>
+    </table>
+   </div>
+   <p id="benefit"></p>
+   <button id="validate" hidden>验收并生成 FP16 版本</button>
+  </section>
+  <details class="manageBlock" id="log">
+   <summary>部署记录</summary>
+   <div id="events"></div>
+  </details>
+  <div class="onBar manageBottom"><span class="onSmall">版本变更只影响本机默认识别接口。</span><button id="refreshVersions" class="light">刷新记录</button></div>
+ </div>
+</dialog>
+</body>
+</html>

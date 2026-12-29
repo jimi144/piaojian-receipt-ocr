@@ -1,0 +1,7 @@
+# 仅运行 round15/tests，使用 Python 3.11
+fastapi==0.168.1
+httpx==0.28.1
+numpy==2.4.1
+opencv-contrib-python==4.10.0.84
+Pillow==12.1.0
+PyYAML==6.0.2

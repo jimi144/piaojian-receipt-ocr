@@ -1,0 +1,214 @@
+/* 独立试用区与实验工作台共享文字、按钮和配色。 */
+.testPage .localNav[aria-current]{background:var(--soft);color:var(--green)}
+.utBetween,.utButtons,.utTop,.utLink,#working,.utActions,.utTabs a,.utSet .utLink{display:flex;align-items:center;gap:12px}
+.utBetween{justify-content:space-between}
+.utButtons{gap:10px;flex-wrap:wrap}
+.utTitle{margin:27px 0 22px}
+.utTitle p,.muted,.testPage footer,.utSmall{color:var(--dim)}
+.utTitle p{margin-top:5px}
+.utLink{font-weight:600;color:var(--green);gap:6px;white-space:nowrap}
+.muted,.utSmall,.utTabs a,.utTabs button.link{font-size:14px}
+.utCard{border:1px solid var(--line);border-radius:16px;min-width:0;background:white;box-shadow:0 2px 6px #283f3808}
+.utTop{padding:17px 22px;gap:16px}
+.utTop label{font-size:16px;font-weight:600;white-space:nowrap}
+.utTop select{max-width:39%;min-width:185px;color:var(--green);font-weight:600;text-overflow:ellipsis}
+.utTop .utButtons{flex:none;margin-left:auto}
+.utTop p{line-height:1.5}
+.utTabs{margin:20px 0 16px;border-bottom:1px solid var(--line)}
+.utTabs>.utButtons:first-child{gap:22px}
+.utTabs .utButtons:last-child{gap:18px}
+.utTabs button[data-step]{border:0;background:none;color:var(--dim);padding:9px 2px 12px;border-radius:0;border-bottom:3px solid transparent;font-weight:600;font-size:16px}
+.utTabs button[data-step][aria-pressed=true]{border-color:var(--green);color:var(--green)}
+.utTabs button[data-step] span{font-size:13px;border-radius:6px;font-weight:600;min-width:23px;padding:2px 6px;text-align:center;background:#e5ece9}
+.utTabs button[aria-pressed=true] span{color:var(--green);background:#d8eee6}
+.utTabs a,.utTabs .link{gap:6px}
+.utTabs svg,.utLink svg,.utBetween .link svg{width:17px;height:17px}
+#working,#notice,#failures{background:#e2f3eb;color:#005648;padding:12px 16px;border-radius:10px;margin:0 0 16px;font-size:14px;overflow-wrap:anywhere}
+#notice.error,#failures{background:#fff1df;color:#904112}
+#working button{margin-left:auto}
+.utSpinner{flex:none;width:17px;height:17px;border:2px solid #99ccc0;border-top-color:var(--green);border-radius:50%;animation:turn .85s linear infinite}
+@keyframes turn{to{transform:rotate(1turn)}}
+.utEmpty{padding:28px;display:grid;grid-template-columns:1.55fr 1fr;gap:42px;align-items:center}
+#drop{display:flex;background:#f6fbf9;border:1.5px dashed #8eb8ae;min-height:340px;flex-direction:column;justify-content:center;align-items:center;border-radius:13px;line-height:1.65;color:var(--dim);font-weight:400;padding:30px;text-align:center}
+#drop:hover,#drop.drag,#picture.drag{background:#e9f6f0;border-color:var(--green)}
+#drop svg{width:140px;margin-bottom:6px}
+#drop b{font-size:19px;color:var(--green)}
+#drop .utSmall{font-size:13px}
+.utIntro{padding-right:15px}
+.utIntro h2{font-size:21px}
+.utIntro ol{padding:0;margin:20px 0 0;list-style:none;counter-reset:steps}
+.utIntro li{counter-increment:steps;position:relative;padding-left:39px}
+.utIntro li::before{content:counter(steps);position:absolute;top:0;left:0;border-radius:50%;width:26px;height:26px;line-height:26px;background:var(--soft);font-weight:600;color:var(--green);text-align:center;font-size:14px}
+.utIntro li+li{margin-top:19px}
+.utIntro li p{color:var(--dim);font-size:14px;margin-top:4px}
+#desk{display:grid;grid-template-columns:minmax(200px, .75fr) minmax(300px,1.85fr) minmax(310px,1.2fr);gap:16px;align-items:start}
+.utList .utBetween,.utPreview>.utBetween:first-child{padding:15px 17px;min-height:60px}
+#tickets{max-height:clamp(398px,59vh,840px);overflow:auto;scrollbar-width:thin;padding:0 9px 9px}
+.utTicket{display:flex;gap:10px;width:100%;border:1px solid transparent;border-radius:9px;justify-content:flex-start;padding:9px;text-align:left;line-height:1.45;min-width:0}
+.utTicket+.utTicket{margin-top:4px}
+.utTicket[aria-pressed=true]{background:#e7f5ef;border-color:#a4cdbe}
+.utTicket img{width:35px;height:48px;object-fit:contain;background:white;border-radius:4px;flex:none;border:1px solid #e1eae7}
+.utTicket span{display:block;min-width:0;flex:auto}
+.utTicket b,.utSet h3,#ticketName,#zoomName,#returnList .link{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.utTicket b{font-size:14px;font-weight:600}
+.utTicket small{font-size:13px;color:var(--dim)}
+.utTicket small.good,.utState.good{color:var(--green)}
+.utTicket small.bad,.utState.bad{color:var(--orange)}
+.utPreview{overflow:hidden}
+.utPreview button.link{flex:none;font-size:14px}
+#picture,#zoomScroll{background-color:#e8f0ed;background-image:radial-gradient(#c9dad3 1px,transparent 1px);background-size:15px 15px}
+#picture{width:100%;height:clamp(365px,54vh,782px);padding:15px 10px;border-radius:0;border:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center;cursor:zoom-in;color:var(--dim)}
+#photo{display:block;width:auto;height:auto;padding:0;max-width:100%;max-height:100%;object-fit:contain;background:#fff;box-shadow:0 2px 12px #18272122}
+.utLegend{padding:12px 18px;font-size:13px;color:var(--dim)}
+.utLegend small{font-size:12px}
+.utLegend span+span{margin-left:14px}
+.utLegend span:before{content:"";display:inline-block;width:13px;height:9px;margin-right:5px;border:2px solid #008261;vertical-align:-1px}
+#truthLegend:before{border-color:#b34f02;border-style:dashed}
+.utDecide{padding:20px}
+.utAmount{background:#e8f5ef;border-radius:11px;margin-top:13px;padding:16px 18px;color:#005847;font-size:14px}
+.utAmount strong{display:block;font-size:clamp(27px,2.5vw,36px);line-height:1.5;font-weight:650;overflow-wrap:anywhere}
+.utAmount p{color:#4d6c64;font-size:13px}
+#crop{display:block;max-height:66px;max-width:100%;margin-top:10px;background:#fff;border-radius:4px}
+#judge h3,#saved{margin-top:18px}
+.verdicts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.verdicts button{padding:8px;font-size:14px}
+.verdicts button[aria-pressed=true]{font-weight:600;color:#944108;background:#fff4e8;border-color:#d4915b}
+.verdicts button[data-kind=correct][aria-pressed=true]{color:var(--green);background:var(--soft);border-color:#55a693}
+#correctionField{display:block;margin-top:14px}
+#kindHint,#saved p{font-size:13px;margin:10px 0;overflow-wrap:anywhere}
+#save,#reportNow{width:100%;margin-top:3px}
+#reportNow{color:var(--green);border-color:#95bfb1;margin-top:9px;font-weight:600}
+#reportNow:hover{background:var(--soft)}
+#reviewLink{font-size:14px;margin:15px auto 0}
+#saved{padding:13px 0;border-top:1px solid var(--line)}
+.utReturn{padding:24px}
+.utReturn p.muted{margin-top:5px;overflow-wrap:anywhere}
+.utFilter{margin:20px 0 14px;gap:12px;flex-wrap:wrap}
+.utFilter select,.utFilter button,.utFilter .link,.utFilter p{font-size:14px;min-height:34px;padding:6px 10px}
+.utFilter .link{padding-inline:3px}
+.utTable{overflow:auto;max-height:52vh;scrollbar-width:thin}
+.utTable th{position:sticky;top:0;z-index:1}
+.utTable th:first-child,.utTable td:first-child{width:36px;text-align:center}
+.utTable tr:has(input:checked){background:#f2faf6}
+.utTable td button.link{text-align:left;max-width:210px}
+.utState{color:var(--dim)}
+.utState+small{max-width:190px;white-space:normal}
+#noMatches{text-align:center;font-size:14px;padding:32px;color:var(--dim)}
+.utActions{margin-top:18px;flex-wrap:wrap}
+.utActions p{max-width:52ch}
+.utSet{padding:18px 0 0;margin-top:14px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.utSet .utButtons{margin-top:13px}
+.utSet .utButtons a{font-size:14px}
+.utSet .utBetween{flex-wrap:wrap}
+.utSet a.btn{font-weight:600;color:var(--green)}
+.utSet a.btn.current{background:var(--green);color:white}
+.utSet code{color:#385953;font-size:13px}
+#zoom{width:min(1080px,96vw);padding:0;overflow:hidden}
+#zoom .utBetween{padding:12px 16px}
+#zoom .utButtons{flex:none}
+#zoomScroll{max-height:80vh;min-height:42vh;overflow:auto;padding:12px;text-align:center}
+#large{display:block;margin:auto}
+#confirm{width:min(480px,94vw);padding:25px}
+#confirm p{margin-top:13px}
+#confirm .utButtons{justify-content:flex-end;margin-top:24px}
+#mix{margin-top:12px;padding:12px;border-radius:10px;background:#eff8f4}
+#mix label{font-weight:600}
+#mix p{margin-top:6px}
+@media(max-width:1080px){
+ #desk{grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr)}
+ .utList{grid-column:1/-1;display:flex;align-items:center;gap:8px;overflow:hidden}
+ .utList .utBetween{flex:none;display:block;padding:10px 14px}
+ #tickets{display:flex;gap:6px;padding:7px 7px 7px 0;overflow-x:auto;flex:1}
+ .utTicket{width:164px;flex:none;padding:5px}
+ .utTicket+.utTicket{margin:0}
+ .utTop{display:grid;grid-template-columns:auto minmax(150px,1fr) auto;gap:9px 14px}
+ .utTop select{min-width:0;max-width:100%}
+ .utTop .utButtons{grid-column:3;grid-row:1}
+ .utTop p{grid-column:2/-1}
+ .utEmpty{gap:24px}
+}
+@media(max-width:760px){
+ .utTitle{margin:20px 0 16px;flex-wrap:wrap;gap:7px}
+ .utTitle p,.utLink{font-size:14px}
+ .utTop{grid-template-columns:auto minmax(0,1fr);padding:14px;gap:8px}
+ .utTop label{font-size:14px}
+ .utTop select{font-size:14px;padding:7px}
+ .utTop .utButtons{grid-column:1/-1;grid-row:3;margin-left:0}
+ .utTop p{grid-column:1/-1;font-size:13px}
+ .utTop .utButtons button{flex:1;font-size:14px;padding:8px}
+ .utTabs{flex-wrap:wrap;margin:11px 0 14px;gap:6px}
+ .utTabs>.utButtons:first-child{gap:14px}
+ .utTabs button[data-step]{font-size:14px;gap:4px;padding-bottom:8px}
+ .utTabs button[data-step] span{font-size:12px;min-width:17px;padding-inline:4px}
+ .utTabs>.utButtons:last-child{padding:4px 0 9px}
+ .utTabs a,.utTabs button.link{font-size:13px}
+ .utEmpty,#desk{grid-template-columns:minmax(0,1fr);gap:12px}
+ .utEmpty,.utDecide,.utReturn{padding:15px}
+ #drop{min-height:220px;padding:16px 12px;font-size:14px}
+ #drop b{font-size:16px}
+ #drop svg{width:105px}
+ .utIntro{padding:8px}
+ .utIntro h2{font-size:17px}
+ .utIntro li+li{margin-top:13px}
+ .utIntro ol{margin-top:12px}
+ #picture{height:43vh;min-height:250px}
+ .utList .utBetween{padding:8px 9px}
+ .utList h2{font-size:14px}
+ .utAmount{padding:12px 15px}
+ .utSet .utLink{white-space:normal}
+ .utReturn>.utBetween,.utActions{flex-wrap:wrap}
+ .utActions .utButtons{width:100%}
+ .utActions button{flex:auto;padding:8px}
+ .utFilter .utButtons{gap:7px}
+ .utFilter .utButtons>*{font-size:13px}
+ #zoom .utBetween{padding:10px}
+}
+@media(max-width:420px){
+ .utTabs>.utButtons:first-child{width:100%;gap:6px;justify-content:space-between}
+ .utTabs>.utButtons:last-child{margin-left:auto}
+ .utTabs button[data-step]{font-size:13px}
+ .utTabs button[data-step] span{font-size:11px}
+ .utTop .utButtons button{padding:7px 4px;font-size:13px}
+}
+.utTop #modelNote.low{color:var(--orange);font-weight:600}
+@media(min-width:1081px) and (max-height:920px){
+ .hasRows .utTitle{margin:12px 0}
+ .hasRows .utTitle h1{font-size:26px}
+ .hasRows .utTitle p{display:none}
+ .hasRows .utTop{padding:11px 18px}
+ .hasRows .utTabs{margin:8px 0 12px}
+ .utList .utBetween,.utPreview>.utBetween:first-child{min-height:48px;padding:10px 16px}
+ .utDecide{padding:16px}
+ .utAmount{padding:10px 14px;margin-top:10px;position:relative}
+ .utAmount strong{font-size:28px}
+ .utAmount:has(#crop:not([hidden])) strong{max-width:62%}
+ #crop{max-width:34%;max-height:52px;position:absolute;top:0;right:13px}
+ #judge h3,#saved{margin-top:12px}
+ .verdicts{margin:8px 0}
+ .verdicts button,#save,#correction{min-height:38px;padding:7px 8px}
+ #correctionField{margin-top:9px}
+ #picture{height:clamp(340px,calc(100vh - 390px),560px)}
+ #tickets{max-height:clamp(355px,calc(100vh - 345px),660px)}
+}
+@media(prefers-reduced-motion:reduce){.utSpinner{animation:none}}
+#iteration .utReturn{display:flex;align-items:center;justify-content:space-between;gap:16px}
+#iteration .utReturn button{flex:none}
+#iteration .utReturn a{display:inline-block;margin:9px 14px 0 0}
+#iteration .utPending{font-size:14px;color:var(--orange)}
+.utTaskActions{justify-content:flex-end;flex-shrink:0;font-size:14px}
+.utTaskActions a{max-width:225px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.utReturn>.utBetween:first-child{flex-wrap:wrap}
+.utReturn>.utBetween:first-child>div:first-child{flex:1 1 460px;min-width:0}
+@media(max-width:540px){.utTaskActions{flex:1 1 100%;justify-content:space-between}.utTaskActions a{max-width:56%}}
+#iteration #roundSets{margin-top:12px;width:100%;font-size:14px}
+#iteration #jobsPanel{margin-top:0}
+#iteration #connection:empty{display:none}
+#iteration .lcPanel,#iteration .lcJob{overflow-wrap:anywhere}
+.utTabs>.utButtons:first-child{gap:18px}
+@media(max-width:1030px){.utTabs{flex-wrap:wrap;gap:4px}.utTabs>.utButtons:last-child{margin-left:auto;padding-bottom:5px}}
+@media(max-width:760px){
+ .utTabs>.utButtons:first-child{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:4px 10px}
+ .utTabs button[data-step]{padding-block:7px}
+ #iteration .utReturn{flex-direction:column;align-items:stretch}
+ .utTitle .utButtons{justify-content:space-between;width:100%}
+}

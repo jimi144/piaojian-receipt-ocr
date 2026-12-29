@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#006957">
+<title>用户测试与迭代 · 票见</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/local.css">
+<link rel="stylesheet" href="/user-test.css">
+<link rel="stylesheet" href="/user-prelabel.css">
+<script type="module" src="/user-test.js"></script>
+</head>
+<body class="testPage">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2.3L12 21l-3.5-2.3L5 21zM9 8h6M9 12h4"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M3 8V5a1 1 0 0 1 1-1h6l2 2h8a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10h18"/></symbol>
+ <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+ <symbol id="iconZoom" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></symbol>
+ <symbol id="iconSync" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M4 9a8 8 0 0 1 15-1l1 2M4 14l1 2a8 8 0 0 0 15-1"/></symbol>
+ <symbol id="go" viewBox="0 0 24 24"><path d="M10 5H4v15h15v-6M13 4h7v7M20 4 9 15"/></symbol>
+</svg>
+<header>
+ <div class="wrap top">
+  <div class="brand"><span class="mark"><svg><use href="#receipt"/></svg></span><b>票见</b><span>小票识别工作台</span></div>
+  <nav aria-label="工作区">
+   <a class="localNav" href="/#intake">核验新票</a><a class="localNav" href="/#train">选样与微调</a><a class="localNav" href="/#history">版本对照</a><a class="localNav" href="/local">本地训练</a><a class="localNav" aria-current="page" href="/user-test">用户测试</a><a class="localNav" href="/online">在线识别</a>
+  </nav>
+  <a class="studio" id="studio" href="#" hidden target="_blank" rel="noreferrer">标注项目 <svg><use href="#go"/></svg></a>
+ </div>
+</header>
+<main class="wrap">
+ <div id="qa" hidden>隔离演练环境</div>
+ <div class="utTitle utBetween">
+  <div><h1>用户测试与迭代</h1><p>用自己的小票核验、纠错和微调，训练完成后试用新模型。</p></div>
+  <div class="utButtons">
+   <a href="/local" class="utLink" id="selfTrain">导入已有标注</a>
+   <button id="continueRound" class="primary" disabled>继续迭代</button>
+  </div>
+ </div>
+ <section class="utCard utTop" aria-label="测试设置">
+   <label for="model">试用模型</label>
+   <select id="model" disabled><option>正在载入模型…</option></select>
+   <p class="muted" id="modelNote"></p>
+   <div class="utButtons">
+    <button type="button" id="openFolder" disabled><svg><use href="#folder"/></svg>选择文件夹</button>
+    <button type="button" id="openFiles" class="primary" disabled><svg><use href="#upload"/></svg>上传小票</button>
+    <input id="files" type="file" accept=".png,.jpg,.jpeg,image/jpeg,image/png" multiple hidden>
+    <input id="directory" type="file" webkitdirectory directory multiple hidden>
+   </div>
+ </section>
+ <div class="utBetween utTabs">
+  <div class="utButtons" aria-label="测试步骤">
+    <button data-step="check" aria-pressed="true">1 逐张核验 <span id="nCheck">0/0</span></button>
+    <button data-step="prelabel" aria-pressed="false">2 模型预标注 <span id="nPre">默认</span></button>
+    <button data-step="return" aria-pressed="false">3 挑选回流 <span id="nReturn">待标 0</span></button>
+    <button data-step="sets" aria-pressed="false">4 迭代微调 <span id="nSets">0 份</span></button>
+    <button data-step="trial" aria-pressed="false">5 进度与试用 <span id="nTrial">0 版</span></button>
+  </div>
+  <div class="utButtons">
+   <button class="link" id="refreshTickets"><svg><use href="#iconSync"/></svg>刷新</button>
+   <a hidden id="csv" download><svg><use href="#download"/></svg>核验记录</a>
+  </div>
+ </div>
+ <div id="working" hidden role="status"><span class="utSpinner"></span><span id="action"></span><button id="stop" class="light" hidden>本张后停止</button></div>
+ <p id="notice" hidden role="status"></p>
+ <details id="failures" hidden><summary id="failureTitle"></summary><ul id="failedFiles"></ul></details>
+ <section id="checkView" aria-label="逐张核验">
+   <div id="utEmpty" class="utEmpty utCard" hidden>
+    <button id="drop" type="button" disabled>
+     <svg class="sketch" aria-hidden="true" viewBox="0 0 170 128">
+      <path d="M52 21l-9 88 7-4 6 6 8-4 6 6 8-4 6 6 8-4 6 6 8-4 6 6 11-88z" fill="#c8e8de"/>
+      <path d="M57 9h68v97l-7-5-7 5-7-5-7 5-7-5-7 5-7-5-7 5-6-5-6 5z" fill="#fff" stroke="#1a6458" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M70 23h28M70 33h40M70 45h11m19 0h10M70 54h18m12 0h10" stroke="#79a79a" stroke-width="3.6" stroke-linecap="round"/>
+      <rect x="70" y="66" width="65" height="21" rx="4" fill="#dcf7eb" stroke="#00705b" stroke-width="2"/>
+      <path d="M78 76h15m10 0h23" stroke-width="3.5" stroke="#00705b" stroke-linecap="round"/>
+      <path d="M31 35V22h13m96 0h12v13M30 84v13h8m102 0h12V84" fill="none" stroke-width="2.8" stroke="#419987" stroke-linecap="round"/>
+     </svg>
+     <b>把小票拖到这里，或点击选择</b>
+     <span>选择后自动识别，可一次上传多张 JPG 或 PNG</span>
+     <span class="utSmall">单张不超过 12 MB</span>
+    </button>
+    <div class="utIntro">
+      <h2>第一次试用</h2>
+      <ol>
+       <li><b>选模型，传新票</b><p>用原模型试识别，或选自己刚训练好的版本。</p></li>
+       <li><b>检查金额和位置</b><p>核对实付行，漏检、框错行和读错数字分开记录。</p></li>
+       <li><b>选预标注模型，再挑票</b><p>可换另一版模型帮你画框、读金额。在 Label Studio 提交修正后，回来同步标注。</p></li>
+      </ol>
+    </div>
+   </div>
+   <div id="desk" hidden>
+    <div class="utCard utList">
+     <div class="utBetween"><h2>测试小票</h2><span id="position" class="muted"></span></div>
+     <div id="tickets"></div>
+    </div>
+    <div class="utCard utPreview">
+     <div class="utBetween"><h2 id="ticketName"></h2><button id="zoomIn" class="link"><svg><use href="#iconZoom"/></svg>放大</button></div>
+     <button type="button" id="picture" aria-label="放大小票"><canvas id="photo" aria-label="当前票面及实付金额检测框"></canvas><span id="pictureStatus">载入票面…</span></button>
+     <div class="utBetween utLegend"><div><span>模型框</span><span id="truthLegend" hidden>复核框</span></div><small id="pixelSize"></small></div>
+    </div>
+    <div class="utCard utDecide">
+      <div class="utBetween"><h2>识别结果</h2><span id="timing" class="muted"></span></div>
+      <div class="utAmount"><div>实付金额</div><strong id="amount"></strong><p id="detection"></p><canvas id="crop" hidden></canvas></div>
+      <div id="judge">
+       <h3>这次识别对吗？</h3>
+       <div class="verdicts" aria-label="核验结果">
+        <button type="button" data-kind="correct">确认正确</button><button type="button" data-kind="miss">漏检金额</button>
+        <button type="button" data-kind="wrong_box">框错行</button><button type="button" data-kind="wrong_text">数字读错</button>
+       </div>
+       <label id="correctionField" hidden>正确金额（可选）<input id="correction" type="text" inputmode="decimal" placeholder="例如 3.90" maxlength="12" autocomplete="off"></label>
+       <p id="kindHint" class="muted"></p>
+       <button class="primary" id="save" disabled>保存核验</button>
+       <button type="button" id="reportNow" hidden disabled>报错并送标</button>
+      </div>
+      <div id="saved" hidden></div>
+      <button id="reviewLink" class="link" hidden>选择预标注模型 <svg><use href="#arrow"/></svg></button>
+    </div>
+   </div>
+ </section>
+ <section id="prelabelView" hidden aria-label="模型预标注">
+  <div class="utCard plConfig">
+   <div class="utBetween">
+    <div class="utButtons">
+     <label for="plModel">预标注模型</label>
+     <select id="plModel" aria-describedby="plExplain"></select>
+    </div>
+    <div class="utButtons">
+     <button id="plRun">生成预标注</button>
+     <button id="plUse">采用预标注</button>
+     <button id="plNext">下一步 · 挑选回流 →</button>
+    </div>
+   </div>
+   <p class="muted" id="plExplain">预标注模型只给 Label Studio 提供框和金额。保留原核验记录，微调仍从 <span id="plParent"></span> 继续。</p>
+   <p id="plHint" class="muted" role="status"></p>
+   <p id="plLocked" hidden></p>
+  </div>
+  <div id="plEmpty" class="utCard" hidden><h2>还没有上传小票</h2><p class="muted">点击上方「上传小票」或「选择文件夹」，再对比不同模型的预标注。</p></div>
+  <div id="plBody" hidden>
+   <div class="utCard plSheet">
+    <div class="utBetween utFilter">
+     <h2>上传的小票</h2>
+     <div class="utButtons">
+      <button class="link" id="plPending">选未送标票</button>
+      <button class="link" id="plErrors">选未送标错票</button>
+      <span class="muted" id="plCount"></span>
+     </div>
+    </div>
+    <div class="utTable"><table aria-label="预标注对比">
+     <thead><tr><th><input type="checkbox" id="plAll" aria-label="全选对比小票"></th><th>小票与核验</th><th>原金额</th><th>候选金额</th><th>当前送标来源</th></tr></thead>
+     <tbody id="plList"></tbody>
+    </table></div>
+   </div>
+   <div class="utCard utPreview">
+    <div class="utBetween"><h2 id="plName"></h2><button class="link" id="plVerify">查看核验</button></div>
+    <p id="plReview" hidden></p>
+    <div class="plReadings">
+     <div><span id="plOriginal"></span><strong id="plBaseAmount"></strong><canvas id="plCrop" hidden aria-label="试用模型裁剪图"></canvas></div>
+     <div><span id="plNewSource"></span><strong id="plNewAmount"></strong><canvas id="plNewCrop" hidden aria-label="预标注模型裁剪图"></canvas></div>
+    </div>
+    <button id="plPicture" aria-label="放大预标注对比"><canvas id="plPhoto" hidden aria-label="原始预测框和候选框"></canvas><span id="plStatus">载入票面…</span></button>
+    <div class="utBetween utLegend"><div><span>原预测框</span><span id="plCandidateLegend" hidden>候选框</span></div><small>点击票面放大</small></div>
+   </div>
+  </div>
+ </section>
+ <section id="returnView" hidden aria-label="挑选回流">
+   <div class="utCard utReturn">
+    <div class="utBetween">
+     <div><h2>挑选要复核的小票</h2><p id="returnStats" class="muted"></p></div>
+     <div class="utButtons utTaskActions">
+      <a id="pendingTask" target="_blank" rel="noreferrer" hidden></a>
+      <button id="sync" class="light"><svg><use href="#iconSync"/></svg>同步标注</button>
+     </div>
+    </div>
+    <div class="utBetween utFilter">
+     <div class="utButtons">
+      <select id="ticketFilter" aria-label="筛选小票">
+       <option value="all">全部小票</option><option value="errors">用户报错</option>
+       <option value="available">可送标</option><option value="pending">待标注及需修改</option><option value="ready">已复核</option>
+      </select>
+      <button type="button" class="light" id="pickErrors">选可送标错票</button>
+      <button type="button" class="light" id="pickReady">选已复核票</button>
+      <button type="button" class="link" id="clear">清空勾选</button>
+     </div>
+     <p id="selected" class="muted"></p>
+    </div>
+    <div class="utTable"><table>
+     <thead><tr><th><input type="checkbox" id="pickAll" aria-label="勾选可用行"></th><th>小票</th><th>模型金额</th><th>用户核验</th><th>更正金额</th><th>送标预标注</th><th>标注进度</th><th>复核金额</th><th>标注任务</th></tr></thead>
+     <tbody id="returnList"></tbody>
+    </table></div>
+    <p id="noMatches" hidden>暂无匹配的小票。</p>
+    <div class="utBetween utActions">
+     <p id="how" class="muted"></p>
+     <div class="utButtons">
+      <button class="primary" type="button" id="send">送到 Label Studio</button>
+      <button type="button" id="create">生成训练集</button>
+     </div>
+    </div>
+   </div>
+ </section>
+ <div id="iteration" class="localPage">
+  <div id="connection" class="lcNote" role="alert" hidden></div>
+  <section id="setsView" hidden aria-label="迭代微调">
+   <div class="utCard utReturn" id="setGuide"></div>
+   <div id="trainingForm" class="lcGrid" hidden>
+    <section class="lcPanel" id="trainingSource">
+     <div class="lcBar"><h2>本轮训练集</h2><button class="link" id="backToReturn">重新选票</button></div>
+     <select id="roundSets" aria-label="本轮训练集"></select>
+     <div id="dataMsg" class="lcNote" role="status" hidden></div>
+    </section>
+   </div>
+  </section>
+  <section id="trialView" hidden aria-label="训练进度与新模型试用">
+   <div id="trialGuide" class="utCard utReturn"></div>
+  </section>
+ </div>
+ <footer>仅在本机保存票面和预测，请先遮盖个人信息。用户核验单独统计，不计入三轮对照和锁定测试成绩。</footer>
+</main>
+<dialog id="zoom" aria-labelledby="zoomName">
+ <div class="utBetween"><h2 id="zoomName"></h2><div class="utButtons"><button id="minus" aria-label="缩小" class="light">−</button><button id="plus" aria-label="放大" class="light">＋</button><button class="light" id="closeZoom">关闭</button></div></div>
+ <div id="zoomScroll"><canvas id="large"></canvas></div>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirmTitle">
+ <h2 id="confirmTitle"></h2>
+ <p id="confirmNote"></p>
+ <div id="mix">
+   <label><input type="checkbox" id="includeTrain" checked> 保留上一版实际选中的训练票</label>
+   <p class="muted" id="mixHint"></p>
+ </div>
+ <p class="muted" id="confirmDetail"></p>
+ <div class="utButtons">
+   <button id="cancel">取消</button>
+   <button id="ok" class="primary">确认</button>
+ </div>
+</dialog>
+</body>
+</html>

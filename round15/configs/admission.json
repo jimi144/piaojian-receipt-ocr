@@ -1,0 +1,8 @@
+{
+  "scope": "local_course_demo",
+  "min_map50": 0.75,
+  "min_joint_accuracy": 0.6666666666666666,
+  "max_wrong_locations": 0,
+  "max_ocr_p95_ms": 10,
+  "max_model_bytes": 15000000
+}

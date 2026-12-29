@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#006653">
+<title>本地训练 · 票见</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/local.css">
+<script type="module" src="/local.js"></script>
+</head>
+<body class="localPage">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2.3L12 21l-3.5-2.3L5 21zM9 8h6M9 12h4"/></symbol>
+ <symbol id="folderIcon" viewBox="0 0 24 24"><path d="M3 8V5a1 1 0 0 1 1-1h6l2 2h8a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 10h18"/></symbol>
+ <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+</svg>
+<header>
+ <div class="wrap top">
+  <div class="brand"><span class="mark"><svg><use href="#receipt"/></svg></span><b>票见</b><span>小票识别工作台</span></div>
+  <nav aria-label="工作区">
+   <a href="/#intake">核验新票</a><a href="/#train">选样与微调</a><a href="/#history">版本对照</a><a aria-current="page" href="/local">本地训练</a><a href="/user-test">用户测试</a><a href="/online">在线识别</a>
+  </nav>
+  <a class="studio" href="#jobsPanel">训练记录 ↓</a>
+ </div>
+</header>
+<main class="wrap">
+ <div id="qa" hidden>隔离演练环境</div>
+ <div class="lcTitle">
+  <div><h1>自选训练集</h1><p>勾选有标注的样本，训练完成后即可试用新模型。只有小票原图时，先去<a href="/user-test">用户测试</a>核验。</p></div>
+  <a href="/api/local/template" download>下载配置模板 ↓</a>
+ </div>
+ <div id="connection" class="lcNote" role="alert" hidden></div>
+ <div class="lcGrid">
+  <section class="lcPanel" aria-labelledby="dataHeading">
+   <div class="lcBar"><h2 id="dataHeading">训练数据</h2><button type="button" class="link" id="formats">查看标注格式</button></div>
+   <div class="lcPick">
+    <svg aria-hidden="true"><use href="#folderIcon"/></svg>
+    <div><b>导入本机数据集</b><p>请选择包含图片和标注的上层文件夹或 ZIP 包</p></div>
+    <div class="lcActions">
+     <button type="button" class="primary" id="openFolder">选择文件夹</button>
+     <button type="button" id="openZip">导入 ZIP</button>
+    </div>
+    <input id="folder" type="file" webkitdirectory directory multiple hidden>
+    <input id="zip" type="file" accept=".zip" hidden>
+   </div>
+   <div class="lcOr">或使用已有数据</div>
+   <div class="lcRow">
+    <select id="source" aria-label="选择已有数据"><option value="">选择实验快照或最近导入的数据</option></select>
+    <button id="useSource" type="button" disabled>载入</button>
+   </div>
+   <div id="dataMsg" role="status" class="lcNote" hidden></div>
+   <div id="dataGuide" class="lcGuide">
+    <h3>开始前</h3>
+    <p>首次试用可直接载入 V0 冷启动集。载入后可以逐张查看金额框、勾选训练票。</p>
+    <p>未提供验证集时，系统固定留出约 20% 的图片。测试票和扩展验证票不能用于训练。</p>
+   </div>
+   <div id="loaded" hidden>
+    <div class="lcBar lcName"><h3 id="dataName"></h3><span id="kind" class="lcPill"></span></div>
+    <div class="lcStats">
+     <div><span>已选训练</span><strong id="countTrain"></strong></div>
+     <div><span>独立验证</span><strong id="countVal"></strong></div>
+     <div><span>图片总数</span><strong id="countAll"></strong></div>
+    </div>
+    <p class="lcHint" id="warnings"></p>
+    <p id="sourceLink" class="lcHint" hidden></p>
+    <button id="choose" type="button" class="lcWide">查看标注与勾选样本 <svg><use href="#arrow"/></svg></button>
+   </div>
+  </section>
+  <section class="lcPanel" id="configPanel" aria-labelledby="cfgHeading">
+   <div class="lcBar">
+    <h2 id="cfgHeading">训练配置</h2>
+    <input id="configFile" type="file" accept=".json,.yaml,.yml" multiple hidden>
+    <button id="openConfig" type="button" class="light"><svg><use href="#upload"/></svg>导入配置</button>
+   </div>
+   <p class="lcHint" id="configName">支持 JSON、YAML，可分别导入检测和识别参数。</p>
+   <div id="cfgMsg" class="lcNote" role="status" hidden></div>
+   <form id="settings">
+    <fieldset id="params" disabled>
+     <div class="lcFields two">
+      <label>起始模型<select id="parent" required></select></label>
+      <label>训练内容<select id="mode"><option value="auto">自动匹配标注</option><option value="both">检测和识别</option><option value="detector">仅 YOLO 检测</option><option value="ocr">仅 OCR 识别</option></select></label>
+     </div>
+     <div id="detPart">
+      <h3>YOLO 金额检测</h3>
+      <div class="lcFields">
+       <label>轮数<input id="detEpochs" type="number" required min="1" max="1000" step="1"></label>
+       <label>批量大小<input id="detBatch" type="number" required min="1" max="128" step="1"></label>
+       <label>学习率<input id="detLR" type="number" required min="0.00000001" max="1" step="any"></label>
+       <label>图像尺寸<input id="detSize" type="number" required min="64" max="2560" step="32"></label>
+      </div>
+     </div>
+     <div id="ocrPart">
+      <h3>PaddleOCR 金额识别</h3>
+      <div class="lcFields">
+       <label>轮数<input id="ocrEpochs" type="number" required min="1" max="1000" step="1"></label>
+       <label>批量大小<input id="ocrBatch" type="number" required min="1" max="256" step="1"></label>
+       <label>学习率<input id="ocrLR" type="number" required min="0.00000001" max="1" step="any"></label>
+       <label>随机种子<input id="ocrSeed" type="number" required min="0" max="2147483647" step="1"></label>
+      </div>
+     </div>
+     <div class="lcActions lcTools"><button type="button" id="export" class="link">导出当前配置</button><button type="button" id="reset" class="link">恢复默认值</button></div>
+    </fieldset>
+    <p class="lcHint" id="readiness" aria-live="polite">请先载入训练数据。</p>
+    <button type="submit" class="primary lcWide" disabled id="preview">核对训练计划 <svg><use href="#arrow"/></svg></button>
+   </form>
+   <div id="planMsg" class="lcNote" role="status" hidden></div>
+  </section>
+ </div>
+ <section id="jobsPanel" class="lcPanel" aria-labelledby="jobsHeading">
+  <div class="lcBar"><h2 id="jobsHeading">本地训练记录</h2><button type="button" class="link" id="refresh">刷新记录</button></div>
+  <div id="jobs" aria-live="polite"></div>
+ </section>
+</main>
+<dialog id="formatDialog" aria-labelledby="formatHead">
+ <div class="lcBar"><h2 id="formatHead">数据集与训练参数</h2><button type="button" class="light" data-close>关闭</button></div>
+ <h3>YOLO 金额框</h3>
+ <p>选择下列目录的共同上层。每张票有一个实付金额框，类别为 0。框中心和宽高均按图片尺寸归一化。</p>
+ <pre>images/train/a.jpg    labels/train/a.txt
+images/val/b.jpg      labels/val/b.txt
+
+0 0.51 0.73 0.19 0.05</pre>
+ <h3>OCR 金额文字</h3>
+ <p>金额裁剪图可配 train.txt 和 val.txt。每行用一个制表符分隔图片相对路径和两位小数金额。</p>
+ <pre>ocr/train/a.png&#9;19.90</pre>
+ <p>联合训练可直接选择项目导出的含 manifest.json 的快照，或在 YOLO 数据中提供与图片同名的金额记录。</p>
+ <h3>训练参数</h3>
+ <p>从配置模板修改起始模型和超参数，也可单独导入 det-tune.json 和 ocr-tune.json。数据集的 data.yaml 应放在数据文件夹内。</p>
+ <p class="lcHint">支持 JPG、PNG。单文件最多 12 MB，数据包最多 2 GB、20,000 个文件。请仅选择需要的目录。</p>
+</dialog>
+<dialog id="sampleDialog" aria-labelledby="sampleHead">
+ <div class="lcBar"><h2 id="sampleHead">样本与标注</h2><button type="button" class="primary light" data-close>完成</button></div>
+ <div class="lcInspect">
+  <div>
+   <div class="lcRow"><select id="split" aria-label="查看分区"><option value="train">训练集</option><option value="val">验证集</option></select><button id="selectNew" class="light" type="button" hidden>只选本轮新增</button><button id="selectAll" class="light" type="button">全选</button><button id="clearAll" class="light" type="button">清空</button></div>
+   <input type="text" id="filter" placeholder="搜索文件名或金额" aria-label="筛选文件名或金额">
+   <p class="lcHint" id="totalSelected"></p>
+   <div id="sampleRows"></div>
+  </div>
+  <div id="imagePreview"><canvas id="sampleImage"></canvas><p id="sampleInfo"></p></div>
+ </div>
+</dialog>
+<dialog id="confirmation" aria-labelledby="confirmHead">
+ <div class="lcBar"><h2 id="confirmHead">确认训练计划</h2></div>
+ <div id="summary"></div>
+ <details><summary>查看完整配置</summary><pre id="finalCfg"></pre></details>
+ <p class="lcHint">将新建独立任务，不覆盖已有模型。启动后可以关闭本页，工作台服务需保持运行。</p>
+ <div id="startMsg" class="lcNote" role="status" hidden></div>
+ <div class="lcActions"><button type="button" data-close>返回修改</button><button type="button" id="start" class="primary">确认并启动训练</button></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# 训练程序按原始字节核对代码、配置与依赖指纹，避免 Windows 自动改写换行。
+*.py -text
+*.json -text
+*.lock -text
+*.cmd text eol=crlf
+*.md text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.js text eol=lf
+*.txt text eol=lf

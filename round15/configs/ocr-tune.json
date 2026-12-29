@@ -1,0 +1,17 @@
+{
+  "pretrained": "PP-OCRv5_mobile_rec",
+  "source_tag": "v3.3.2",
+  "alphabet": "0123456789.",
+  "image_shape": [
+    3,
+    48,
+    320
+  ],
+  "training": "ctc_projection",
+  "epochs": 6,
+  "batch": 8,
+  "seed": 42,
+  "learning_rate": 0.0001,
+  "optimizer": "Adam",
+  "selection": "last"
+}

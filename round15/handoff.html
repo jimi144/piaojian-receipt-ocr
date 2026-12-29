@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#006957">
+<title>数据流转 · 票见</title>
+<link rel="stylesheet" href="/handoff.css">
+</head>
+<body>
+<svg class="icons" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="receipt" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2.3L12 21l-3.5-2.3L5 21zM9 8h6M9 12h4"/></symbol>
+ <symbol id="download" viewBox="0 0 24 24"><path d="M12 16V3m-5 8 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="next" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+ <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="verify" viewBox="0 0 24 24"><path d="m5 13 5 5 10-12"/></symbol>
+ <symbol id="copy" viewBox="0 0 24 24"><path d="m2 7 10-4 10 4-10 4zM2 12l10 4 10-4M2 17l10 4 10-4"/></symbol>
+ <symbol id="find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 6 6"/></symbol>
+</svg>
+<header>
+ <div class="wrap top">
+  <div class="brand"><span><svg><use href="#receipt"/></svg></span><b>票见</b><strong>数据流转</strong></div>
+  <div class="nav"><span class="readonly"><svg><use href="#eye"/></svg>只读</span><a id="back" href="/">返回工作台</a>
+    <a class="export" download="三轮数据流转.csv" href="data:text/csv;base64,{{EXPORT}}"><svg><use href="#download"/></svg>导出明细</a>
+  </div>
+ </div>
+</header>
+<main class="wrap" id="app">
+ <div class="heading">
+  <div><h1>上一轮怎样进入下一轮？</h1>
+   <p id="lead">用 WildReceipt 公开小票模拟回流。上一版模型先识别新票，入选的票经人工复核后和旧票一起微调。</p>
+  </div>
+  <div id="switch" class="switch" role="group" aria-label="查看分组">
+   <button type="button" data-arm="feedback" aria-pressed="true">反馈组</button>
+   <button type="button" data-arm="random" aria-pressed="false">随机组</button>
+  </div>
+ </div>
+ <p id="empty" hidden>还没有已封存的训练轮次。完成一轮后，这里会展示实际的交接记录。</p>
+ <section id="diagram" class="sheet" aria-label="模型权重与训练票的交接">
+  <div id="timeline" class="timeline" role="group" aria-label="选择训练轮次"></div>
+  <div class="box">
+   <div class="line"><h2 id="pathTitle"></h2><span id="isolation"></span></div>
+   <div class="route" id="route" aria-live="polite"></div>
+   <div class="breakdown" id="breakdown"></div>
+   <div class="caption" id="caption"></div>
+   <details id="evidence">
+    <summary>查看权重和数据集版本</summary>
+    <div id="proof"></div>
+   </details>
+  </div>
+ </section>
+ <section id="follow" class="sheet box">
+   <div class="line followTop">
+    <h2>追踪一张票</h2>
+    <div class="choices">
+     <button type="button" id="sampleUsed">入训示例</button><button type="button" id="sampleLeft">未入选示例</button>
+     <select id="receiptPicker" aria-label="按票号查看流转"></select>
+    </div>
+   </div>
+   <div id="trace" aria-live="polite"></div>
+ </section>
+ <section id="list" class="sheet box">
+   <div class="line"><h2>逐票去向 <span id="found"></span></h2>
+    <label class="search"><svg><use href="#find"/></svg><input id="search" type="search" placeholder="输入票号，如 N1-02" aria-label="搜索票号" maxlength="24"></label>
+   </div>
+   <div class="filters" id="filters" role="group" aria-label="筛选去向"></div>
+   <p id="explain"></p>
+   <div class="tableWrap"><table aria-label="每张新票的预测、复核与后续使用情况"><thead id="columns"></thead><tbody id="rows"></tbody></table></div>
+   <p id="noRows" hidden>当前条件下没有匹配的票据。</p>
+   <div id="pages"><span id="range"></span><button type="button" id="prev">上一页</button><button type="button" id="nextPage">下一页</button></div>
+ </section>
+ <footer id="source"></footer>
+</main>
+<script type="application/json" id="records">{{SNAPSHOT}}</script>
+<script src="/handoff.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+/* 预标注使用独立的模型选择器。绿色实线为试用结果，橙色虚线为本次候选。 */
+.utTabs{flex-wrap:wrap;row-gap:4px}
+.utTabs>.utButtons:first-child{column-gap:clamp(10px,1.4vw,20px)}
+.utTabs>.utButtons:last-child{margin-left:auto}
+.plConfig{padding:19px 22px;margin-bottom:16px}
+.plConfig>.utBetween{flex-wrap:wrap}
+.plConfig label{font-weight:600;font-size:16px}
+#plModel{min-width:185px;max-width:min(320px,74vw);color:var(--green);font-weight:600;text-overflow:ellipsis}
+#plParent{font-weight:600;color:var(--ink)}
+.plConfig p{margin-top:9px}
+#plBody{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(330px,1fr);align-items:start;gap:16px}
+.plSheet{padding:0 18px 14px}
+.plSheet .utFilter{margin:14px 0}
+.plSheet .utFilter button{padding-inline:4px;font-size:14px}
+.plSheet .utTable{max-height:clamp(325px,54vh,685px)}
+#plList .link{font-weight:600;max-width:150px;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#plList small{display:block;font-size:12px;max-width:158px;white-space:normal;overflow-wrap:anywhere}
+#plList tr:has([aria-pressed=true]){box-shadow:inset 3px 0 var(--green);background:#e2f2ec}
+#plList td:last-child{white-space:normal;overflow-wrap:anywhere;min-width:104px;max-width:175px}
+.plSheet th,.plSheet td{padding:10px 9px}
+#plLocked{margin:9px 0 0;font-size:14px;color:#8b480b}
+#plName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#plReview{margin:0 17px 11px;font-size:13px;overflow-wrap:anywhere;color:var(--dim)}
+.plReadings{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px 14px}
+.plReadings>div{background:#edf7f3;border-radius:9px;min-width:0;padding:10px 13px;color:#005847}
+.plReadings>div+div{color:#864111;background:#fff5e8}
+.plReadings span{display:block;font-size:13px;overflow-wrap:anywhere}
+.plReadings strong{display:block;font-size:22px;overflow-wrap:anywhere}
+.plReadings canvas{display:block;max-height:45px;max-width:100%;margin-top:4px;border-radius:3px}
+#plPicture{width:100%;height:clamp(250px,36vh,520px);padding:10px;border-radius:0;border:0;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr);place-items:center;cursor:zoom-in;color:var(--dim);background:#e8f0ed radial-gradient(#c9dad3 1px,transparent 1px) 0 0/15px 15px}
+#plPhoto{max-height:100%;max-width:100%;object-fit:contain;background:white;box-shadow:0 2px 12px #18272122}
+#plCandidateLegend:before{border-color:#b34f02;border-style:dashed}
+#plEmpty{padding:32px 22px;text-align:center}
+#plEmpty p{margin-top:7px}
+.utTable td.plSent{max-width:180px;min-width:106px;white-space:normal;overflow-wrap:anywhere}
+.plSent small{display:block}
+@media(max-width:1060px){
+ #plBody{grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr)}
+ .plSheet{padding-inline:12px}
+ .plSheet th,.plSheet td{padding:9px 6px}
+ #plList .link{max-width:110px}
+}
+@media(max-width:850px){
+ #plBody{grid-template-columns:minmax(0,1fr)}
+ .plSheet .utTable{max-height:320px}
+ .plConfig{padding:15px}
+ .utTabs>.utButtons:first-child{gap:5px 12px}
+}
+@media(max-width:760px){
+ .hasRows .utTitle{margin:10px 0;flex-wrap:wrap}
+ .hasRows .utTitle h1{font-size:22px}
+ .hasRows .utTitle p{display:none}
+ .hasRows .utTitle .utButtons{width:auto;gap:12px}
+ .hasRows .utTitle button{min-height:34px;padding:6px 8px}
+ .hasRows .utTop{gap:5px 8px;padding:10px 13px}
+ .hasRows .utTop p{font-size:12px}
+ .hasRows .utTabs{gap:3px;margin:9px 0}
+ .utTabs>.utButtons:first-child{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ .utTabs button[data-step]{white-space:nowrap;flex-direction:column;font-size:14px;gap:3px;padding:4px 0 6px}
+ .utTabs>.utButtons:last-child{padding:0}
+ .utTabs .utButtons:last-child .link{min-height:28px}
+ .plConfig .utButtons{width:100%}
+ #plModel{min-width:0;max-width:100%;flex:1}
+ .plConfig .utButtons button{flex:auto;padding:7px 8px;font-size:13px;min-height:38px}
+ .plConfig p,#plLocked{margin-top:6px;font-size:13px}
+ .plConfig>.utBetween{gap:9px}
+}
+@media(max-width:510px){
+ .utTabs>.utButtons:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .utTabs button[data-step]{font-size:13px}
+ #plNext{width:100%}
+ .plSheet .utTable{max-height:260px}
+}

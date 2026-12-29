@@ -1,0 +1,140 @@
+/* 普通识别与管理员操作分开。票面、放大和金额裁图始终保留原始比例。 */
+.online{background:#f3f6f5}
+.online .brand{color:var(--ink);text-decoration:none}
+.online .brand span:last-child{font-weight:400}
+.online nav a{color:var(--dim);padding:9px 15px;border-radius:9px;white-space:nowrap}
+.online nav a[aria-current],.online nav a:hover{color:var(--green);background:var(--soft);text-decoration:none}
+#pendingBtn{margin-left:auto;color:var(--dim);font-weight:500;white-space:nowrap}
+#pendingCount{padding:2px 9px;background:var(--soft);color:var(--green);border-radius:6px;font-size:15px;font-weight:600}
+#pendingCount.hasQueue{background:#fff1de;color:#95400e}
+.onBar,.onActions{display:flex;align-items:center;gap:12px}
+.onBar{justify-content:space-between}
+.onActions{flex-wrap:wrap;gap:10px}
+.onTitle{padding:26px 0 21px}
+.onTitle p,.onSmall,.online footer{color:var(--dim)}
+.onTitle p{margin-top:5px;font-size:15px;overflow-wrap:anywhere}
+.onTitle .onActions{flex-shrink:0}
+.onSmall,.onCaption,.online .link,.online a:not(.brand):not(nav a){font-size:14px}
+.online .onBar svg:not(.sketch){width:17px;height:17px}
+#mainMessage,#manageMessage{padding:12px 16px;margin:0 0 14px;color:#005445;background:#e3f3ec;border-radius:10px;overflow-wrap:anywhere}
+#mainMessage.bad,#manageMessage.bad{background:#fff1df;color:#894415}
+.onGrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(350px,1fr);gap:20px;align-items:start}
+.onPanel{min-width:0;background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 3px 10px #17392d05}
+.onLeft>.onBar{padding:17px 23px}
+.onLeft>.onBar h2,#zoomTitle{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.onLeft .link,#zoomDialog .onActions{flex-shrink:0}
+#paperArea,#magnifier{background-color:#eaf1ee;background-image:radial-gradient(#c7dcd4 1px,transparent 1px);background-size:16px 16px}
+#paperArea{width:100%;height:clamp(390px,55vh,745px);border:0;border-radius:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;padding:16px}
+#paperArea.drag{outline:3px dashed var(--green);outline-offset:-12px}
+#startHint{display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px;width:min(425px,100%);border-radius:16px;border:1.5px dashed #83b4a8;background:#f9fcfbef;gap:10px}
+#startHint .sketch{width:136px;margin:4px 0}
+#startHint b{color:var(--green);font-size:20px}
+#startHint span{color:var(--dim);font-size:14px;font-weight:400}
+#receiptImage{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 3px 12px #17322a1a;cursor:zoom-in}
+.onLeft .onCaption{color:var(--dim);padding:12px 22px;min-height:50px}
+#imageNote.frame:before{content:"";display:inline-block;width:13px;height:9px;border:2px solid #007959;vertical-align:-1px;margin-right:6px}
+.onRight{padding:24px}
+.onAmount{margin:16px 0 12px;background:#e5f4ec;color:#005949;padding:23px 24px;border-radius:13px}
+.onAmount p:last-child{font-size:14px;color:#486762}
+.onAmount .onBar{margin:6px 0 8px;min-height:60px}
+#resultAmount{font-size:clamp(33px,3.3vw,46px);font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+#resultCrop{object-fit:contain;max-height:68px;max-width:33%;width:auto;height:auto;border:2px solid #fff;border-radius:6px}
+#usedModel{font-size:13px;overflow-wrap:anywhere}
+#howto,#onReview,#onDone{border-top:1px solid var(--line);margin-top:21px;padding-top:20px}
+#howto p,#onDone p{font-size:15px;line-height:1.8;margin-top:9px;color:var(--dim);overflow-wrap:anywhere}
+#howto p+p{margin-bottom:8px}
+.onKinds{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.onKinds button{min-height:41px;font-size:15px}
+.onKinds [aria-pressed=true]{color:#923e0c;border-color:#c77d4d;background:#fff4e9;font-weight:600}
+.onKinds [aria-pressed=true][data-result=correct]{border-color:#52a28e;background:var(--soft);color:var(--green)}
+#amountEdit{display:block;margin:10px 0}
+#reportBtn{width:100%;min-height:46px;margin-top:12px}
+#onDone .onActions{margin:14px 0;gap:14px}
+#returnLink{display:inline-flex;gap:5px;align-items:center}
+#returnLink svg{width:16px}
+.online dialog{padding:22px 24px;max-height:92vh}
+#zoomDialog{padding:0;width:min(1100px,96vw);overflow:hidden}
+#zoomDialog>.onBar{padding:13px 18px}
+#magnifier{padding:12px;min-height:40vh;max-height:80vh;overflow:auto}
+#largeImage{display:block;margin:auto}
+#pendingDialog{width:min(500px,96vw)}
+#pendingDialog p{margin-top:12px}
+#pendingGroups>a{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);gap:10px;overflow-wrap:anywhere}
+#pendingGroups>a span{white-space:nowrap}
+#manager{width:min(905px,96vw);padding:0;overflow:hidden}
+.managerHead{padding:16px 24px;border-bottom:1px solid var(--line)}
+.managerHead .link{padding:6px}
+#managerBody{max-height:calc(92vh - 65px);overflow:auto;padding:20px 24px 22px}
+#activeStrip{padding:14px 16px;border-radius:11px;background:var(--soft);color:#005543;margin-bottom:16px}
+#activeStrip b,#activeStrip p{overflow-wrap:anywhere}
+#activeStrip button{flex-shrink:0;white-space:nowrap}
+#backSummary{margin-top:2px}
+#switcher{display:grid;grid-template-columns:minmax(0,1fr) minmax(144px,.42fr) auto;gap:14px;align-items:end;margin-bottom:7px}
+#switcher select{display:block;margin-top:5px;width:100%;white-space:nowrap;text-overflow:ellipsis;font-size:15px;min-height:43px}
+#switcher button{min-height:43px}
+.manageBlock{border-top:1px solid var(--line);padding-top:17px;margin-top:18px}
+.manageBlock>.onBar{margin-bottom:11px}
+#gates{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.gateItem{background:#f4f7f6;color:var(--dim);padding:10px 12px;border-radius:9px;font-size:13px}
+.gateItem b{display:block;color:#035947;font-size:19px;line-height:1.65}
+.gateItem.fail{background:#fff1e2;color:#86421d}
+.gateItem.fail b,.onSmall.fail{color:#963d08}
+#gateText,#benefit{margin-top:10px}
+#benefit{font-size:14px;color:var(--green);line-height:1.7}
+#benchNote{margin:8px 0 12px}
+.onTable{overflow:auto}
+.onTable td,.onTable th{padding:10px 9px}
+.onTable td:not(:first-child),.onTable th:not(:first-child){text-align:right}
+#resultsLinks{gap:18px}
+#log summary{cursor:pointer;color:var(--green);font-weight:600}
+#events .onBar{padding:9px 0;font-size:14px;border-bottom:1px solid var(--line);gap:4px;flex-wrap:wrap}
+#events span{color:var(--dim);font-size:13px}
+.manageBottom{margin-top:17px;flex-wrap:wrap}
+@media(max-width:1050px){
+ .online .top{gap:15px}
+ .online nav a{padding:9px 10px}
+ .onGrid{grid-template-columns:minmax(0,1.15fr) minmax(334px,1fr);gap:14px}
+ .onRight{padding:18px}
+ .onAmount{padding:16px}
+}
+@media(min-width:821px) and (max-height:840px){
+ .onTitle{padding:14px 0}.onTitle h1{font-size:28px}
+ .onRight{padding:17px 20px}
+ .onAmount{margin:12px 0;padding:14px 18px}
+ .onAmount .onBar{min-height:46px;margin:4px 0}
+ #paperArea{height:clamp(350px,calc(100vh - 310px),600px)}
+ .onLeft>.onBar{padding:13px 18px}
+ #howto,#onReview,#onDone{margin-top:14px;padding-top:13px}
+ .onKinds{margin:10px 0}
+}
+@media(max-width:820px){
+ .online .top{gap:8px}
+ .online nav a{flex:1;text-align:center;padding:7px 3px;font-size:14px}
+ .onTitle{flex-wrap:wrap;padding:18px 0}
+ .onGrid{grid-template-columns:1fr}
+ #paperArea{height:clamp(280px,44vh,470px)}
+ .onLeft>.onBar{padding:13px 16px}
+ #gates{grid-template-columns:repeat(3,1fr)}
+ #managerBody{padding:15px}
+ .managerHead{padding:13px 15px}
+ .onTitle>.onActions{flex-shrink:1}
+}
+@media(max-width:550px){
+ .online .brand span:last-child{display:none}
+ .online nav a{grid-column:span 3;padding-inline:3px}
+ .online nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+ .online .onTitle{padding:13px 0 15px}
+ .onTitle p{font-size:14px}
+ .onTitle>.onActions{display:grid;width:100%;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .onTitle button{padding:6px;font-size:14px;white-space:nowrap;gap:4px}
+ #startHint{padding:18px 8px}
+ #startHint b{font-size:17px}
+ #startHint svg.sketch{width:104px}
+ .onCaption,#startHint span{font-size:13px}
+ .onRight{padding:15px}
+ #activeStrip,.manageBlock .onBar{flex-wrap:wrap}
+ #switcher{grid-template-columns:minmax(0,1fr) auto;gap:9px}
+ #switcher label:first-child{grid-column:1/-1}
+ #gates{grid-template-columns:1fr 1fr}
+}
+@media(max-width:385px){.onTitle .onActions svg{display:none}.onTitle button{font-size:13px}}

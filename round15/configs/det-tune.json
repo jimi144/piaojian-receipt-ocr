@@ -1,0 +1,22 @@
+{
+  "device": 0,
+  "batch": 4,
+  "nbs": 4,
+  "imgsz": 1280,
+  "epochs": 12,
+  "amp": true,
+  "workers": 0,
+  "seed": 42,
+  "deterministic": true,
+  "optimizer": "AdamW",
+  "lr0": 0.0002,
+  "warmup_epochs": 1,
+  "flipud": 0,
+  "fliplr": 0,
+  "mosaic": 0,
+  "scale": 0.15,
+  "translate": 0.04,
+  "degrees": 2,
+  "plots": false,
+  "warmup_bias_lr": 0.0002
+}
